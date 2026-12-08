@@ -9,10 +9,16 @@
 #include "ble_radio.h"
 #include "stats.h"
 #include "web_server.h"
+#include "led.h"
+#include "display.h"
 
 void setup() {
   Serial.begin(115200);
-  delay(500);
+  delay(300);
+
+  ledBegin();
+  displayBegin();
+  displayBootStep("Booting...", 12);
 
   rxQueue = xQueueCreate(64, sizeof(Packet));
   seenInit();
@@ -23,8 +29,14 @@ void setup() {
   sketchSize = ESP.getSketchSize();
   sketchFree = ESP.getFreeSketchSpace();
 
+  displayBootStep("Starting Wi-Fi", 40);
   setupWifiAndWeb();
+
+  displayBootStep("Starting BLE", 75);
   bleBegin();
+
+  displayBootStep("Mesh ready", 100);
+  displayBootDone();
 
   Serial.println();
   Serial.printf("BLE mesh node #%06X ready.\n", (unsigned)nodeId);
@@ -55,7 +67,20 @@ void loop() {
     }
   }
 
+  static uint32_t lastMsgSeen = 0;
+  if (msgCount != lastMsgSeen) {
+    MsgEntry e;
+    uint32_t c = 0;
+    if (latestMessage(e, c)) {
+      lastMsgSeen = c;
+      if (e.mine) ledNotify(1, 150, 0);
+      else        ledNotify(3, 70, 90);
+    }
+  }
+
   txTick();
+  ledTick();
+  displayTick();
 
   static uint32_t lastBeacon = 0, lastStats = 0, lastScanCheck = 0;
   uint32_t now = millis();

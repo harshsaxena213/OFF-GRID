@@ -138,3 +138,11 @@ void sendText(const String& text) {
   Serial.print("] ");
   Serial.println(text);
 }
+
+bool latestMessage(MsgEntry& out, uint32_t& count) {
+  portENTER_CRITICAL(&dataMux);
+  count = msgCount;
+  if (count) out = msgRing[(count - 1) % MSG_RING];
+  portEXIT_CRITICAL(&dataMux);
+  return count > 0;
+}

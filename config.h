@@ -58,3 +58,20 @@
 #else
   #define HAS_HALL 0
 #endif
+
+#define OLED_ENABLED      1
+#define OLED_SDA          21
+#define OLED_SCL          22
+#define OLED_ADDR         0x3C
+#define OLED_SH1106       0
+#define OLED_FLIP         0
+#define OLED_CLOCK_HZ     400000
+#define OLED_FRAME_MS     300
+#define OLED_PAGE_MS      2500
+#define OLED_SPLASH_MS    2500
+#define OLED_COLS         21
+
+#define LED_PIN              2
+#define LED_ACTIVE_HIGH      1
+#define LED_HEARTBEAT_MS     2000
+#define LED_HEARTBEAT_ON_MS  40
